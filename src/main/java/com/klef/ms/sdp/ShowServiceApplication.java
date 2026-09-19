@@ -8,6 +8,7 @@ public class ShowServiceApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(ShowServiceApplication.class, args);
+		System.out.println("Show Service is Running!!");
 	}
 
 }

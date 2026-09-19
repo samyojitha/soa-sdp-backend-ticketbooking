@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.klef.ms.sdp.dto.ShowRequest;
 import com.klef.ms.sdp.dto.ShowResponse;
 import com.klef.ms.sdp.entity.Show;
+import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.repository.ShowRepository;
 
 @Service
@@ -48,7 +49,8 @@ public class ShowServiceImpl implements ShowService
     public ShowResponse getShowById(Long id) 
     {
         Show show = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Show not found with id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Show not found with id : " + id));
 
         return mapToResponse(show);
     }
@@ -57,7 +59,8 @@ public class ShowServiceImpl implements ShowService
     public ShowResponse updateShow(Long id, ShowRequest request) 
     {
         Show show = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Show not found with id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Show not found with id : " + id));
 
         show.setMovieId(request.getMovieId());
         show.setTheatreName(request.getTheatreName());
@@ -76,7 +79,8 @@ public class ShowServiceImpl implements ShowService
     public void deleteShow(Long id) 
     {
         Show show = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Show not found with id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Show not found with id : " + id));
 
         repository.delete(show);
     }
