@@ -2,14 +2,28 @@ package com.klef.ms.sdp.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.klef.ms.sdp.entity.Booking;
+import com.klef.ms.sdp.dto.BookingRequest;
+import com.klef.ms.sdp.dto.BookingResponse;
 import com.klef.ms.sdp.service.BookingService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/booking")
+@Validated
 public class BookingController {
 
     private final BookingService bookingService;
@@ -17,101 +31,92 @@ public class BookingController {
     public BookingController(BookingService bookingService) {
         this.bookingService = bookingService;
     }
-    
-    @GetMapping("/") 
-    public String home()
-    {
-      return "Booking service project";
-    } 
 
-    // Add Booking
-    @PostMapping("/add")
-    public ResponseEntity<Booking> addBooking(
-            @RequestBody Booking booking) {
-
-        return ResponseEntity.ok(
-                bookingService.addBooking(booking));
+    @GetMapping("/")
+    public String home() {
+        return "Booking service project";
     }
 
-    // Display All Bookings
+    @PostMapping("/add")
+    public ResponseEntity<BookingResponse> addBooking(
+            @Valid @RequestBody BookingRequest request) {
+
+        BookingResponse response =
+                bookingService.addBooking(request);
+
+        return new ResponseEntity<>(
+                response,
+                HttpStatus.CREATED);
+    }
+
     @GetMapping("/all")
-    public ResponseEntity<List<Booking>> getAllBookings() {
+    public ResponseEntity<List<BookingResponse>> getAllBookings() {
 
         return ResponseEntity.ok(
                 bookingService.getAllBookings());
     }
 
-    // Display Booking By ID
     @GetMapping("/{id}")
-    public ResponseEntity<Booking> getBookingById(
+    public ResponseEntity<BookingResponse> getBookingById(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
                 bookingService.getBookingById(id));
     }
 
-    // Display bookings by user
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Booking>> getBookingsByUserId(
+    public ResponseEntity<List<BookingResponse>> getBookingsByUser(
             @PathVariable Long userId) {
 
         return ResponseEntity.ok(
-                bookingService.getBookingsByUserId(userId));
+                bookingService.getBookingsByUser(userId));
     }
 
-    // Display bookings by show
     @GetMapping("/show/{showId}")
-    public ResponseEntity<List<Booking>> getBookingsByShowId(
+    public ResponseEntity<List<BookingResponse>> getBookingsByShow(
             @PathVariable Long showId) {
 
         return ResponseEntity.ok(
-                bookingService.getBookingsByShowId(showId));
+                bookingService.getBookingsByShow(showId));
     }
 
-    // Update Booking
     @PutMapping("/update/{id}")
-    public ResponseEntity<Booking> updateBooking(
+    public ResponseEntity<BookingResponse> updateBooking(
             @PathVariable Long id,
-            @RequestBody Booking booking) {
+            @Valid @RequestBody BookingRequest request) {
 
         return ResponseEntity.ok(
-                bookingService.updateBooking(id, booking));
+                bookingService.updateBooking(id, request));
     }
 
-    // Delete Booking
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteBooking(
             @PathVariable Long id) {
 
+        bookingService.deleteBooking(id);
+
         return ResponseEntity.ok(
-                bookingService.deleteBooking(id));
+                "Booking deleted successfully");
     }
 
-    // Cancel Booking
     @PutMapping("/cancel/{id}")
-    public ResponseEntity<Booking> cancelBooking(
+    public ResponseEntity<BookingResponse> cancelBooking(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
                 bookingService.cancelBooking(id));
     }
 
-    // Check Seat
     @GetMapping("/seat/check")
-    public ResponseEntity<String> checkSeat(
+    public ResponseEntity<Boolean> checkSeat(
             @RequestParam Long showId,
             @RequestParam String seatNumber) {
 
         boolean booked =
                 bookingService.isSeatBooked(
-                        showId, seatNumber);
+                        showId,
+                        seatNumber);
 
-        if (booked) {
-            return ResponseEntity.ok(
-                    "Seat " + seatNumber + " is already booked");
-        }
-
-        return ResponseEntity.ok(
-                "Seat " + seatNumber + " is available");
+        return ResponseEntity.ok(booked);
     }
 }
