@@ -15,9 +15,9 @@ public class SwaggerConfig
     {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Demo Service API")
+                        .title("Booking Service API")
                         .version("1.0")
-                        .description("REST API Documentation")
+                        .description("Booking Service Documentation")
                         .contact(new Contact()
                                 .name("KLUniversity")
                                 .email("demo@example.com")));
