@@ -32,11 +32,13 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
+    // Home
     @GetMapping("/")
     public String home() {
         return "Booking service project";
     }
 
+    // Add booking
     @PostMapping("/add")
     public ResponseEntity<BookingResponse> addBooking(
             @Valid @RequestBody BookingRequest request) {
@@ -49,6 +51,7 @@ public class BookingController {
                 HttpStatus.CREATED);
     }
 
+    // Get all bookings
     @GetMapping("/all")
     public ResponseEntity<List<BookingResponse>> getAllBookings() {
 
@@ -56,6 +59,7 @@ public class BookingController {
                 bookingService.getAllBookings());
     }
 
+    // Get booking by ID
     @GetMapping("/{id}")
     public ResponseEntity<BookingResponse> getBookingById(
             @PathVariable Long id) {
@@ -64,6 +68,7 @@ public class BookingController {
                 bookingService.getBookingById(id));
     }
 
+    // Get bookings by user
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<BookingResponse>> getBookingsByUser(
             @PathVariable Long userId) {
@@ -72,6 +77,7 @@ public class BookingController {
                 bookingService.getBookingsByUser(userId));
     }
 
+    // Get bookings by show
     @GetMapping("/show/{showId}")
     public ResponseEntity<List<BookingResponse>> getBookingsByShow(
             @PathVariable Long showId) {
@@ -80,15 +86,19 @@ public class BookingController {
                 bookingService.getBookingsByShow(showId));
     }
 
+    // Update booking
     @PutMapping("/update/{id}")
     public ResponseEntity<BookingResponse> updateBooking(
             @PathVariable Long id,
             @Valid @RequestBody BookingRequest request) {
 
         return ResponseEntity.ok(
-                bookingService.updateBooking(id, request));
+                bookingService.updateBooking(
+                        id,
+                        request));
     }
 
+    // Delete booking
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteBooking(
             @PathVariable Long id) {
@@ -99,6 +109,7 @@ public class BookingController {
                 "Booking deleted successfully");
     }
 
+    // Cancel booking
     @PutMapping("/cancel/{id}")
     public ResponseEntity<BookingResponse> cancelBooking(
             @PathVariable Long id) {
@@ -107,6 +118,7 @@ public class BookingController {
                 bookingService.cancelBooking(id));
     }
 
+    // Check seat
     @GetMapping("/seat/check")
     public ResponseEntity<Boolean> checkSeat(
             @RequestParam Long showId,

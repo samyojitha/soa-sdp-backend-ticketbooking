@@ -1,15 +1,18 @@
 package com.klef.ms.sdp.cilent;
 
-import java.util.Map;
-
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(name = "SHOW-SERVICE")
+import com.klef.ms.sdp.dto.ShowResponse;
+
+@FeignClient(
+        name = "SHOW-SERVICE",
+        fallback = ShowClientFallback.class
+)
 public interface ShowClient {
 
     @GetMapping("/show/{id}")
-    Map<String, Object> getShowById(
+    ShowResponse getShowById(
             @PathVariable("id") Long id);
 }
