@@ -1,0 +1,40 @@
+package com.klef.ms.sdp.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import lombok.Data;
+
+@Data
+public class UserRequest {
+
+    @NotBlank(message = "Name is required")
+    private String name;
+
+    @Email(message = "Invalid Email")
+    @NotBlank(message = "Email is required")
+    private String email;
+
+    @NotBlank(message = "Password is required")
+    private String password;
+
+    @NotBlank(message = "Contact is required")
+    @Pattern(
+        regexp = "^[6-9]\\d{9}$",
+        message = "Invalid Contact Number"
+    )
+    private String contact;
+
+    @NotBlank(message = "Role is required")
+    @Pattern(
+        regexp = "ADMIN|USER",
+        message = "Role must be either ADMIN or USER"
+    )
+    @Schema(
+        description = "User role",
+        allowableValues = {"ADMIN", "USER"},
+        example = "USER"
+    )
+    private String role;
+}
