@@ -7,12 +7,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.klef.ms.sdp.dto.UserResponse;
 
 @FeignClient(
-        name = "USER-SERVICE",
-        fallback = UserClientFallback.class
-)
-public interface UserClient {
+	    name = "USER-SERVICE",
+	    fallback = UserClientFallback.class
+	)
+	public interface UserClient {
 
-    @GetMapping("/user/{id}")
-    UserResponse getUserById(
-            @PathVariable("id") Long id);
-}
+	    @GetMapping("/user/{id}")
+	    UserResponse getUserById(
+	        @PathVariable("id") Long id);
+	}

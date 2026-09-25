@@ -1,13 +1,15 @@
 package com.klef.ms.sdp.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Collections;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.cilent.UserClient;
 import com.klef.ms.sdp.dto.BookingRequest;
 import com.klef.ms.sdp.dto.BookingResponse;
+import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.entity.Booking;
 import com.klef.ms.sdp.repository.BookingRepository;
 
@@ -17,11 +19,18 @@ import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository bookingRepository;
+    private final UserClient userClient;
+
+    // ==========================================
+    // CONSTRUCTOR
+    // ==========================================
 
     public BookingServiceImpl(
-            BookingRepository bookingRepository) {
+            BookingRepository bookingRepository,
+            UserClient userClient) {
 
         this.bookingRepository = bookingRepository;
+        this.userClient = userClient;
     }
 
     // ==========================================
@@ -36,23 +45,55 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponse addBooking(
             BookingRequest request) {
 
+        // ==========================================
+        // CALL USER SERVICE
+        // ==========================================
+
+        UserResponse user =
+                userClient.getUserById(request.getUserId());
+
+        if (user == null) {
+            throw new RuntimeException(
+                    "User Service is unavailable");
+        }
+
+        System.out.println(
+                "User Service connected successfully");
+
+        System.out.println(
+                "User ID: " + user.getUserId());
+
+        System.out.println(
+                "User Name: " + user.getName());
+
+        System.out.println(
+                "User Email: " + user.getEmail());
+
+        // ==========================================
+        // CREATE BOOKING
+        // ==========================================
+
         Booking booking = new Booking();
 
-        booking.setBookingId(null);
         booking.setUserId(request.getUserId());
         booking.setShowId(request.getShowId());
         booking.setSeatNumber(request.getSeatNumber());
         booking.setAmount(request.getAmount());
+
         booking.setStatus("CONFIRMED");
-        booking.setBookingDate(LocalDateTime.now());
+
+        booking.setBookingDate(
+                LocalDateTime.now());
+
+        // ==========================================
+        // SAVE BOOKING
+        // ==========================================
 
         Booking savedBooking =
                 bookingRepository.save(booking);
 
         System.out.println(
                 "Booking added successfully");
-
-        System.out.println(savedBooking);
 
         return convertToResponse(savedBooking);
     }
@@ -66,16 +107,13 @@ public class BookingServiceImpl implements BookingService {
             Throwable throwable) {
 
         System.out.println(
-                "============================");
+                "User/Booking Service is unavailable");
 
         System.out.println(
-                "Booking Service is unavailable");
+                "Circuit Breaker fallback executed");
 
         System.out.println(
-                "Circuit Breaker fallback is executed");
-
-        System.out.println(
-                "============================");
+                "Error: " + throwable.getMessage());
 
         return null;
     }
@@ -91,19 +129,11 @@ public class BookingServiceImpl implements BookingService {
     )
     public List<BookingResponse> getAllBookings() {
 
-        List<BookingResponse> bookings =
-                bookingRepository
-                        .findAll()
-                        .stream()
-                        .map(this::convertToResponse)
-                        .toList();
-
-        System.out.println(
-                "Booking data received successfully");
-
-        System.out.println(bookings);
-
-        return bookings;
+        return bookingRepository
+                .findAll()
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
     // ==========================================
@@ -111,20 +141,10 @@ public class BookingServiceImpl implements BookingService {
     // ==========================================
 
     public List<BookingResponse>
-    getAllBookingsFallback(
-            Throwable throwable) {
+    getAllBookingsFallback(Throwable throwable) {
 
         System.out.println(
-                "============================");
-
-        System.out.println(
-                "Booking Service is unavailable");
-
-        System.out.println(
-                "Circuit Breaker fallback is executed");
-
-        System.out.println(
-                "============================");
+                "Circuit Breaker fallback executed");
 
         return Collections.emptyList();
     }
@@ -138,8 +158,7 @@ public class BookingServiceImpl implements BookingService {
             name = "bookingService",
             fallbackMethod = "getBookingByIdFallback"
     )
-    public BookingResponse getBookingById(
-            Long id) {
+    public BookingResponse getBookingById(Long id) {
 
         Booking booking =
                 bookingRepository
@@ -160,16 +179,7 @@ public class BookingServiceImpl implements BookingService {
             Throwable throwable) {
 
         System.out.println(
-                "============================");
-
-        System.out.println(
-                "Booking Service is unavailable");
-
-        System.out.println(
-                "Circuit Breaker fallback is executed");
-
-        System.out.println(
-                "============================");
+                "Circuit Breaker fallback executed");
 
         return null;
     }
@@ -203,10 +213,7 @@ public class BookingServiceImpl implements BookingService {
             Throwable throwable) {
 
         System.out.println(
-                "Booking Service is unavailable");
-
-        System.out.println(
-                "Circuit Breaker fallback is executed");
+                "Circuit Breaker fallback executed");
 
         return Collections.emptyList();
     }
@@ -240,10 +247,7 @@ public class BookingServiceImpl implements BookingService {
             Throwable throwable) {
 
         System.out.println(
-                "Booking Service is unavailable");
-
-        System.out.println(
-                "Circuit Breaker fallback is executed");
+                "Circuit Breaker fallback executed");
 
         return Collections.emptyList();
     }
@@ -268,10 +272,37 @@ public class BookingServiceImpl implements BookingService {
                                 new RuntimeException(
                                         "Booking not found"));
 
-        booking.setUserId(request.getUserId());
-        booking.setShowId(request.getShowId());
-        booking.setSeatNumber(request.getSeatNumber());
-        booking.setAmount(request.getAmount());
+        // ==========================================
+        // VERIFY USER FROM USER SERVICE
+        // ==========================================
+
+        UserResponse user =
+                userClient.getUserById(
+                        request.getUserId());
+
+        if (user == null) {
+            throw new RuntimeException(
+                    "User Service is unavailable");
+        }
+
+        System.out.println(
+                "User verified: " + user.getName());
+
+        // ==========================================
+        // UPDATE BOOKING
+        // ==========================================
+
+        booking.setUserId(
+                request.getUserId());
+
+        booking.setShowId(
+                request.getShowId());
+
+        booking.setSeatNumber(
+                request.getSeatNumber());
+
+        booking.setAmount(
+                request.getAmount());
 
         Booking updatedBooking =
                 bookingRepository.save(booking);
@@ -289,10 +320,48 @@ public class BookingServiceImpl implements BookingService {
             Throwable throwable) {
 
         System.out.println(
-                "Booking Service is unavailable");
+                "Circuit Breaker fallback executed");
+
+        return null;
+    }
+
+    // ==========================================
+    // CANCEL BOOKING
+    // ==========================================
+
+    @Override
+    @CircuitBreaker(
+            name = "bookingService",
+            fallbackMethod = "cancelBookingFallback"
+    )
+    public BookingResponse cancelBooking(Long id) {
+
+        Booking booking =
+                bookingRepository
+                        .findById(id)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Booking not found"));
+
+        booking.setStatus("CANCELLED");
+
+        Booking cancelledBooking =
+                bookingRepository.save(booking);
+
+        return convertToResponse(
+                cancelledBooking);
+    }
+
+    // ==========================================
+    // CANCEL BOOKING FALLBACK
+    // ==========================================
+
+    public BookingResponse cancelBookingFallback(
+            Long id,
+            Throwable throwable) {
 
         System.out.println(
-                "Circuit Breaker fallback is executed");
+                "Circuit Breaker fallback executed");
 
         return null;
     }
@@ -330,55 +399,7 @@ public class BookingServiceImpl implements BookingService {
             Throwable throwable) {
 
         System.out.println(
-                "Booking Service is unavailable");
-
-        System.out.println(
-                "Circuit Breaker fallback is executed");
-    }
-
-    // ==========================================
-    // CANCEL BOOKING
-    // ==========================================
-
-    @Override
-    @CircuitBreaker(
-            name = "bookingService",
-            fallbackMethod = "cancelBookingFallback"
-    )
-    public BookingResponse cancelBooking(
-            Long id) {
-
-        Booking booking =
-                bookingRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Booking not found"));
-
-        booking.setStatus("CANCELLED");
-
-        Booking cancelledBooking =
-                bookingRepository.save(booking);
-
-        return convertToResponse(
-                cancelledBooking);
-    }
-
-    // ==========================================
-    // CANCEL BOOKING FALLBACK
-    // ==========================================
-
-    public BookingResponse cancelBookingFallback(
-            Long id,
-            Throwable throwable) {
-
-        System.out.println(
-                "Booking Service is unavailable");
-
-        System.out.println(
-                "Circuit Breaker fallback is executed");
-
-        return null;
+                "Circuit Breaker fallback executed");
     }
 
     // ==========================================
@@ -411,23 +432,19 @@ public class BookingServiceImpl implements BookingService {
             Throwable throwable) {
 
         System.out.println(
-                "Booking Service is unavailable");
-
-        System.out.println(
-                "Circuit Breaker fallback is executed");
+                "Circuit Breaker fallback executed");
 
         return false;
     }
 
     // ==========================================
-    // CONVERT TO RESPONSE
+    // CONVERT BOOKING TO RESPONSE
     // ==========================================
 
     private BookingResponse convertToResponse(
             Booking booking) {
 
-        return BookingResponse
-                .builder()
+        return BookingResponse.builder()
                 .bookingId(
                         booking.getBookingId())
                 .userId(
