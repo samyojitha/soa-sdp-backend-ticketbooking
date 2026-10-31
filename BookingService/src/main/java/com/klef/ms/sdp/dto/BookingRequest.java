@@ -1,28 +1,54 @@
+
 package com.klef.ms.sdp.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-@Getter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 public class BookingRequest {
 
-    @NotNull(message = "User ID cannot be null")
+    @NotNull
     private Long userId;
 
-    @NotNull(message = "Show ID cannot be null")
+    @NotNull
     private Long showId;
 
-    @NotNull(message = "Seat number cannot be null")
+    @NotBlank
     private String seatNumber;
 
-    @NotNull(message = "Amount cannot be null")
-    @Positive(message = "Amount must be greater than 0")
+    @NotNull
+    @Positive
     private Double amount;
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public Long getShowId() {
+        return showId;
+    }
+
+    public void setShowId(Long showId) {
+        this.showId = showId;
+    }
+
+    public String getSeatNumber() {
+        return seatNumber;
+    }
+
+    public void setSeatNumber(String seatNumber) {
+        this.seatNumber = seatNumber;
+    }
+
+    public Double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(Double amount) {
+        this.amount = amount;
+    }
 }
