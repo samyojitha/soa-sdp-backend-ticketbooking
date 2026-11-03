@@ -20,6 +20,6 @@ public class SwaggerConfig
                         .description("REST API Documentation")
                         .contact(new Contact()
                                 .name("KLUniversity")
-                                .email("demo@example.com")));
+                                .email("2400031466@kluniversity.in")));
     }
 }
