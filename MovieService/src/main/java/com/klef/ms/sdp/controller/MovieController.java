@@ -21,6 +21,7 @@ import com.klef.ms.sdp.dto.MovieResponse;
 import com.klef.ms.sdp.service.MovieService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 
 @RestController
 @Validated
@@ -31,7 +32,6 @@ public class MovieController {
 
     @Value("${server.port}")
     private String port;
-
 
     public MovieController(MovieService service) {
         this.service = service;
@@ -59,23 +59,19 @@ public class MovieController {
 
     @GetMapping("/displayall")
     public ResponseEntity<List<MovieResponse>> getAllMovies() {
-
-        System.out.println("Movie Service instance running on port: " + port);
-
         return ResponseEntity.ok(service.getAllMovies());
     }
 
-
     @GetMapping("/display/{id}")
     public ResponseEntity<MovieResponse> getMovieById(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         return ResponseEntity.ok(service.getMovieById(id));
     }
 
     @PutMapping("/update/{id}")
     public ResponseEntity<MovieResponse> updateMovie(
-            @PathVariable Long id,
+            @PathVariable @Positive Long id,
             @Valid @RequestBody MovieRequest request) {
 
         return ResponseEntity.ok(service.updateMovie(id, request));
@@ -83,7 +79,7 @@ public class MovieController {
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteMovie(
-            @PathVariable Long id) {
+            @PathVariable @Positive Long id) {
 
         service.deleteMovie(id);
 
