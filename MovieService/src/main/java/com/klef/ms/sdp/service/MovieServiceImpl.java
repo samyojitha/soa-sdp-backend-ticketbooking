@@ -1,10 +1,8 @@
+
 package com.klef.ms.sdp.service;
 
-
 import java.util.List;
-import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.klef.ms.sdp.dto.MovieRequest;
@@ -14,14 +12,17 @@ import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.repository.MovieRepository;
 
 @Service
-public class MovieServiceImpl implements MovieService 
-{
-    @Autowired
-    private MovieRepository repository;
+public class MovieServiceImpl implements MovieService {
+
+    private final MovieRepository repository;
+
+    public MovieServiceImpl(MovieRepository repository) {
+        this.repository = repository;
+    }
 
     @Override
-    public MovieResponse saveMovie(MovieRequest request) 
-    {
+    public MovieResponse saveMovie(MovieRequest request) {
+
         Movie movie = Movie.builder()
                 .title(request.getTitle())
                 .genre(request.getGenre())
@@ -36,28 +37,32 @@ public class MovieServiceImpl implements MovieService
     }
 
     @Override
-    public List<MovieResponse> getAllMovies() 
-    {
+    public List<MovieResponse> getAllMovies() {
+
         return repository.findAll()
                 .stream()
                 .map(this::mapToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
-    public MovieResponse getMovieById(Long id) 
-    {
+    public MovieResponse getMovieById(Long id) {
+
         Movie movie = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id : " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Movie not found with id: " + id));
 
         return mapToResponse(movie);
     }
 
     @Override
-    public MovieResponse updateMovie(Long id, MovieRequest request) 
-    {
+    public MovieResponse updateMovie(Long id, MovieRequest request) {
+
         Movie movie = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id : " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Movie not found with id: " + id));
 
         movie.setTitle(request.getTitle());
         movie.setGenre(request.getGenre());
@@ -71,16 +76,18 @@ public class MovieServiceImpl implements MovieService
     }
 
     @Override
-    public void deleteMovie(Long id) 
-    {
+    public void deleteMovie(Long id) {
+
         Movie movie = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id : " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Movie not found with id: " + id));
 
         repository.delete(movie);
     }
 
-    private MovieResponse mapToResponse(Movie movie) 
-    {
+    private MovieResponse mapToResponse(Movie movie) {
+
         return MovieResponse.builder()
                 .id(movie.getId())
                 .title(movie.getTitle())
