@@ -1,8 +1,8 @@
-
 package com.klef.ms.sdp.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Collections;
 
 import org.springframework.stereotype.Service;
 
@@ -10,6 +10,8 @@ import com.klef.ms.sdp.dto.BookingRequest;
 import com.klef.ms.sdp.dto.BookingResponse;
 import com.klef.ms.sdp.entity.Booking;
 import com.klef.ms.sdp.repository.BookingRepository;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 @Service
 public class BookingServiceImpl implements BookingService {
@@ -34,12 +36,34 @@ public class BookingServiceImpl implements BookingService {
         return convertToResponse(bookingRepository.save(booking));
     }
 
+    // Circuit Breaker Implementation
     @Override
+    @CircuitBreaker(
+        name = "BookingService",
+        fallbackMethod = "bookingServiceFallback"
+    )
     public List<BookingResponse> getAllBookings() {
-        return bookingRepository.findAll()
+
+        List<BookingResponse> bookings = bookingRepository.findAll()
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
+
+        System.out.println("Booking data received successfully");
+
+        return bookings;
+    }
+
+    // Fallback Method
+    public List<BookingResponse> bookingServiceFallback(
+            Throwable throwable) {
+
+        System.out.println("================================");
+        System.out.println("Booking data is unavailable!");
+        System.out.println("Circuit Breaker Fallback executed.");
+        System.out.println("================================");
+
+        return Collections.emptyList();
     }
 
     @Override
